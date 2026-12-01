@@ -5,7 +5,7 @@ averaged over items. Confidence intervals come from a bootstrap that resamples
 items, because the variants of one item are not independent of each other.
 """
 from __future__ import annotations
-
+    
 import random
 import statistics
 from collections import Counter, defaultdict

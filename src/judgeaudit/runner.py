@@ -215,8 +215,8 @@ def run_audit(
                         cache.put(key, payload)  # written as each call lands, so a crash loses nothing
                     payloads[key] = payload
                     fresh.add(key)
-                if done % 50 == 0 or done == len(pending):
-                    log(f"[judgeaudit] {done}/{len(pending)} calls done")
+                
+                log(f"[judgeaudit] {done}/{len(pending)} calls done")
         finally:
             pool.shutdown(wait=True, cancel_futures=aborted)
         if aborted:

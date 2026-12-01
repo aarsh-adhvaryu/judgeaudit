@@ -6,7 +6,6 @@ about 135 W, the GPU's hotspot passed its throttle limit (nvidia-smi's
 temperature.gpu.tlimit went negative), the GPU stopped answering, and the machine
 died 95 seconds later. A hard power-off leaves no application log, so this script
 keeps one:
-
   watch   once a second, append charger state, battery level and GPU temperature,
           power and throttle flags to a CSV (flushed to disk on every row).
           Soft limit: while the hotspot is close to its limit, or the laptop is in

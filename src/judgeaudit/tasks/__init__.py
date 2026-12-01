@@ -7,9 +7,14 @@ from __future__ import annotations
 
 from ..schema import Case
 from . import qa
+from . import gsm8k
 
-TASKS = {"qa": qa.build_cases}
 
+
+TASKS = {
+    "qa": qa.build_cases,
+    "gsm8k": gsm8k.build_cases,
+}
 
 def load_cases(task: str, suite: str, reference: str = "none") -> list[Case]:
     if task not in TASKS:

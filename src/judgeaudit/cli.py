@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-
+     
 from . import __version__
 from .compare import write_comparison
 from .dashboard import build_dashboard

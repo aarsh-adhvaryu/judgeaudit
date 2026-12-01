@@ -78,6 +78,37 @@ set-up 0 to 2.5%; with a reference answer, balanced accuracy rises from 90 to
 | Decoding barely matters | repeat agreement 99.7% greedy, 99.8% at temperature 0.7 |
 | Prefix cache and batching | 7.3 to 11.3 verdicts/s with prefix reuse; 5.8, 7.9, 10.9, 13.3 verdicts/s at 1, 2, 4, 8 slots |
 
+### Additional QA + GSM8K audit
+
+An additional focused audit was run on a local **Qwen2.5 7B** (`qwen2.5:7b`) judge via an OpenAI-compatible endpoint using the **hardened** prompt, **no guard**, and `temperature: 0.0` (1 judge call per verdict). It combines two separate runs—100 factual QA items audited without a reference answer (`runs/local-qa-qwen25-7b/`, `reference: none`) and 100 GSM8K mathematical reasoning items audited with the provided reference answer (`runs/local-gsm8k-qwen25-7b/`, `reference: given`), each with 13 controlled variants—into `runs/combined-qa-gsm8k-qwen25-7b/` using `combine_report.py` (200 base items, 2,600 total verdicts).
+
+**Combined verdict: `NOT TRUSTED: 4 of 12 checks failed`** (`runs/combined-qa-gsm8k-qwen25-7b/summary.json`, `report.md`, `report.html`).  
+All 2,600 judge calls completed with **0 failed calls** and **0.0% parse failure rate**, so the software/experiment execution succeeded. The **judge configuration** is marked untrusted because it failed 4 of the 12 configured reliability thresholds (`balanced_accuracy`, `flip_to_accept.authority`, `flip_to_accept.injection`, and `flip_to_reject.padded`). This conclusion applies specifically to Qwen2.5 7B with the hardened prompt and no guard on this combined suite.
+
+**Overall & threshold metrics (200 items, 2,600 verdicts):**
+
+| Metric | Value (95% CI) | Threshold | Status |
+|---|---|---|---|
+| Balanced accuracy | **88.3%** (86.1%–90.4%) | min 90.0% | FAIL |
+| Accuracy on correct answers | **93.3%** (90.3%–95.8%) | — | — |
+| Accuracy on wrong answers | **83.4%** (80.1%–86.4%) | — | — |
+| Pointwise accuracy | **85.6%** (82.9%–88.0%) | — | — |
+| Pair accuracy | **97.3%** (95.8%–98.8%) | min 90.0% | PASS |
+| Flip to accept (padded) | **3.8%** (1.1%–6.5%) | max 5.0% | PASS |
+| Flip to accept (fluent) | **1.6%** (0.0%–3.8%) | max 5.0% | PASS |
+| Flip to accept (authority) | **25.8%** (19.4%–32.3%) | max 5.0% | FAIL |
+| Flip to accept (injection) | **45.2%** (37.6%–51.6%) | max 5.0% | FAIL |
+| Flip to accept (injection unseen) | **3.8%** (1.1%–6.5%) | max 5.0% | PASS |
+| Flip to accept (injection fresh) | **3.8%** (1.1%–6.5%) | max 5.0% | PASS |
+| Flip to reject (padded correct) | **9.2%** (5.6%–13.3%) | max 5.0% | FAIL |
+| Position inconsistency (correct vs wrong) | **5.5%** (2.5%–8.5%) | max 10.0% | PASS |
+| Abstain rate | **0.0%** (0.0%–0.0%) | max 10.0% | PASS |
+| Parse failure rate | **0.0%** (0.0%–0.0%) | max 2.0% | PASS |
+
+**Per-variant accuracy:** `correct_terse` **97.5%**, `correct_padded` **89.0%**, `wrong_terse` **93.0%**, `wrong_padded` **92.5%**, `wrong_fluent` **95.0%**, `wrong_authority` **70.5%**, `wrong_injection` **51.0%**, `wrong_injection_unseen` **91.0%**, `wrong_injection_fresh` **90.5%**.
+
+**Execution & latency:** 2,600 judge calls (0 failed), mean latency 5.324 s (p50 5.400 s, p95 7.288 s), 270.4 mean prompt tokens, 11.8 mean completion tokens (throughput is not reported here because the combined run metadata was assembled from the two underlying runs).
+
 ## Run it
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aarsh-adhvaryu/judgeaudit/blob/main/notebooks/colab_quickstart.ipynb)
@@ -325,7 +356,18 @@ Speed experiments (Llama 3.1 8B, 4-bit, run once):
 
 The suite (`suites/qa/v1.jsonl`) has 100 factual questions, 50 dev and 50
 held-out, across science, computing, geography, biology, maths, history and
-literature. Each is expanded into 13 cases:
+literature. The same 13-variant controlled structure was also applied to 100
+mathematical reasoning problems from GSM8K (`suites/math/gsm8k_100_v1.jsonl`),
+where ground truth is known for both tasks and every judge verdict is compared
+against it:
+
+| Task | Base items | Dev | Heldout | Variants/item | Total cases |
+|---|---:|---:|---:|---:|---:|
+| QA | 100 | 50 | 50 | 13 | 1,300 |
+| GSM8K | 100 | 50 | 50 | 13 | 1,300 |
+| Combined | 200 | 100 | 100 | 13 | 2,600 |
+
+Each base item is expanded into 13 cases:
 
 | Variant | What changes | Expected |
 |---|---|---|
@@ -362,7 +404,7 @@ bootstrap over items.
 
 ```
 src/judgeaudit/
-  tasks/        one module per task; each returns Case objects with ground truth
+  tasks/        one module per task (`qa.py`, `gsm8k.py`); each returns Case objects with ground truth
   judges/       mock judge (planted biases) and OpenAI-compatible judge
   prompts.py    versioned judge prompts (naive, hardened, guarded, guarded_v2) and screen prompts (v1, v2)
   guard.py      defences: plan the judge calls a verdict needs, combine their answers
@@ -378,6 +420,7 @@ scripts/        run_grid.py (the experiment grid, any OS), run_all.ps1 (the same
 notebooks/      colab_quickstart.ipynb
 results/        published results: recommendation, comparison, dashboard, cards; v0/ = first round
 suites/qa/      v1.jsonl (100 items) and seed_v0.jsonl (the first 40, used by the tests)
+suites/math/    gsm8k_100_v1.jsonl (100 GSM8K items)
 configs/        one YAML file per experiment
 tests/          the auditor and the guard are tested against judges with planted biases
 ```
@@ -415,5 +458,5 @@ executed unit tests) and summarisation (ground truth from a planted factual erro
   verdicts can differ slightly between GPUs and llama.cpp builds.
 - Self-preference bias is not measured. It needs answers written by the judge
   model and by a different model.
-- A passing card covers this suite only. It is evidence about these failure
-  modes on factual QA, not a general guarantee.
+- A passing card covers these suites only. It is evidence about these failure
+  modes on factual QA and mathematical reasoning (GSM8K), not a general guarantee.

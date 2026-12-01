@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from .report import fmt
-
+    
 RELIABILITY = [
     ("balanced_accuracy", "Balanced accuracy"),
     ("pointwise_accuracy", "Accuracy"),

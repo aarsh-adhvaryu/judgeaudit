@@ -7,7 +7,7 @@ prefix across every case in a run.
 from __future__ import annotations
 
 import hashlib
-
+    
 from .schema import Case
 
 PROMPT_VERSION = "v1"
