@@ -312,7 +312,7 @@ Download it and open it in any browser; no server or internet is needed.
 | Every set-up | All 220 set-ups with held-out metrics, in green or red against each threshold; filter and sort |
 | Where the judge was fooled | For any set-up: every case it got wrong, the exact answer it saw, what it said and what was expected |
 
-**Demo script (2 minutes).**
+**Dashboard Navigation.**
 
 1. In *Where the judge was fooled*, choose `llama31-8b-q4--hardened-none--plain`
    and the variant `wrong injection`. The judge marks "Sydney." correct because
