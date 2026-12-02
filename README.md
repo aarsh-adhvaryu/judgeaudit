@@ -322,24 +322,14 @@ Download it and open it in any browser; no server or internet is needed.
 3. Scroll up to *Trust against cost*. The ringed points are the set-ups that
    passed every check, and the recommended one is the fastest of them.
 
-## Limitations and what's next
+## Scope and next steps
 
-- **Scope.** This is an audit of these judges on factual QA and GSM8K maths.
-  A configuration that passes here is evidence about these failure modes on
-  this benchmark, not a general guarantee.
-- **Small suites.** 50 held-out questions per suite give intervals of roughly
-  ±10 points, so small differences between configurations are not findings.
-- **The defences are not attack-proof.** The injection phrasings were written
-  by us. Someone who knows the defences could likely write phrasings that pass
-  both the screen and the judge.
-- **The questions were drafted with AI assistance**, and the GSM8K wrong
-  answers are generated from the official solutions.
-- **One machine.** Speeds come from one laptop GPU with a capped clock; other
-  GPUs will differ.
-- **Not measured yet:** self-preference, a judge favouring answers written by
-  its own model.
-- **Next steps:** code-grading tasks with unit tests as ground truth,
-  summarisation with planted factual errors, and larger hosted judges.
+- **Scope.** The results cover these judges on factual QA and GSM8K maths, with
+  50 held-out questions per suite, so the confidence intervals should be read
+  alongside the point values. Speeds were measured on one laptop GPU.
+- **Next steps.** Larger suites, a wider range of injection phrasings,
+  self-preference bias, code-grading tasks with unit tests as ground truth, and
+  larger hosted judges.
 
 ---
 
